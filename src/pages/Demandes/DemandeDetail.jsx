@@ -1039,6 +1039,8 @@ export default function DemandeDetail() {
     return Number.isFinite(net) ? net : 0;
   }, [demande]);
 
+  const demandeDevise = String(demande?.devise || "FCFA").trim().toUpperCase();
+
   const remiseType = useMemo(() => {
     return demande?.remise_type;
   }, [demande]);
@@ -1270,9 +1272,9 @@ export default function DemandeDetail() {
                 { label: "Direction", value: demandeurDirection },
                 { label: "Département", value: demandeurDepartement },
                 { label: "Service", value: demandeurService },
-                { label: "Montant brut", value: `${formatMoney(montantBrut)} FCFA` },
-                { label: "Total net", value: `${formatMoney(montantNet)} FCFA` },
-                { label: "Montant", value: `${formatMoney(montantNet)} FCFA` },
+                { label: "Montant brut", value: `${formatMoney(montantBrut)} ${demandeDevise}` },
+                { label: "Total net", value: `${formatMoney(montantNet)} ${demandeDevise}` },
+                { label: "Montant", value: `${formatMoney(montantNet)} ${demandeDevise}` },
                 { label: "Devise", value: demande.devise || "FCFA" },
                 { label: "Bénéficiaire", value: demande.beneficiaire || "-" },
                 { label: "Observations", value: demande.remarque || "-" },
@@ -1291,7 +1293,7 @@ export default function DemandeDetail() {
                         label: "Depassement budgetaire",
                         value:
                           Number(demande.budget_depassement_montant || 0) > 0
-                            ? `${formatMoney(demande.budget_depassement_montant)} FCFA`
+                            ? `${formatMoney(demande.budget_depassement_montant)} ${demandeDevise}`
                             : "-",
                       },
                     ]
@@ -1360,7 +1362,7 @@ export default function DemandeDetail() {
                 {remiseType === "pourcentage" ? (
                   <Info label="Taux de remise" value={`${formatMoney(remiseValeur)}%`} />
                 ) : null}
-                <Info label="Montant de remise" value={`${formatMoney(remiseMontant)} FCFA`} />
+                <Info label="Montant de remise" value={`${formatMoney(remiseMontant)} ${demandeDevise}`} />
               </div>
             </div>
           )}
@@ -1381,13 +1383,13 @@ export default function DemandeDetail() {
             </div>
             {paiementStatus.type !== "none" && (
               <div className="mt-2 text-sm">
-                Montant payé: <span className="font-medium">{formatMoney(paidAmountEffective)} FCFA</span>
+                Montant payé: <span className="font-medium">{formatMoney(paidAmountEffective)} {demandeDevise}</span>
                 {isPaidAmountEstimated && (
                   <span className="ml-2 text-xs text-amber-600 dark:text-amber-400">(montant estimé)</span>
                 )}
                 {paiementStatus.type === "partial" && (
                   <>
-                    {" "}sur {formatMoney(montantNet)} FCFA
+                    {" "}sur {formatMoney(montantNet)} {demandeDevise}
                   </>
                 )}
               </div>
@@ -1537,7 +1539,7 @@ export default function DemandeDetail() {
                             {cond.condition_texte ? ` - ${cond.condition_texte}` : ""}
                           </td>
                           <td className="px-4 py-3 text-sm text-gray-800 dark:text-white/90">
-                            {formatMoney(cond.montant_prevu)} FCFA
+                            {formatMoney(cond.montant_prevu)} {demandeDevise}
                           </td>
                           <td className="px-4 py-3 text-sm">
                             <span className={`px-2 py-1 text-xs rounded ${
@@ -1550,9 +1552,9 @@ export default function DemandeDetail() {
                           </td>
                           <td className="px-4 py-3 text-sm text-gray-800 dark:text-white/90">
                             {paiement?.montant != null
-                              ? `${formatMoney(paiement.montant)} FCFA`
+                              ? `${formatMoney(paiement.montant)} ${demandeDevise}`
                               : isPaye && cond.montant_prevu != null
-                                ? `${formatMoney(cond.montant_prevu)} FCFA`
+                                ? `${formatMoney(cond.montant_prevu)} ${demandeDevise}`
                                 : "-"}
                           </td>
                         </tr>
@@ -1587,7 +1589,7 @@ export default function DemandeDetail() {
                     {paiements.map((p) => (
                       <tr key={p.id}>
                         <td className="px-4 py-3 text-sm text-gray-800 dark:text-white/90">{p.uuid}</td>
-                        <td className="px-4 py-3 text-sm text-gray-800 dark:text-white/90">{formatMoney(p.montant)} FCFA</td>
+                        <td className="px-4 py-3 text-sm text-gray-800 dark:text-white/90">{formatMoney(p.montant)} {demandeDevise}</td>
                         <td className="px-4 py-3 text-sm text-gray-600 dark:text-gray-300">{formatDateTime(p.created_at)}</td>
                         <td className="px-4 py-3 text-sm">
                           {canViewPaiementDetails ? (
@@ -1639,10 +1641,10 @@ export default function DemandeDetail() {
                         <td className="px-4 py-3 text-sm text-gray-600 dark:text-gray-300">{it.quantite}</td>
                         <td className="px-4 py-3 text-sm text-gray-600 dark:text-gray-300">{it.unite || "-"}</td>
                         <td className="px-4 py-3 text-sm text-gray-800 dark:text-white/90">
-                          {it.prix_unitaire != null ? `${formatMoney(it.prix_unitaire)} FCFA` : "-"}
+                          {it.prix_unitaire != null ? `${formatMoney(it.prix_unitaire)} ${demandeDevise}` : "-"}
                         </td>
                         <td className="px-4 py-3 text-sm text-gray-800 dark:text-white/90">
-                          {Number.isFinite(lineTotal) ? `${formatMoney(lineTotal)} FCFA` : "-"}
+                          {Number.isFinite(lineTotal) ? `${formatMoney(lineTotal)} ${demandeDevise}` : "-"}
                         </td>
                       </tr>
                       );
@@ -1654,7 +1656,7 @@ export default function DemandeDetail() {
                         Total des items
                       </td>
                       <td className="px-4 py-3 text-sm font-semibold text-gray-900 dark:text-white/90">
-                        {formatMoney(itemsTotal)} FCFA
+                        {formatMoney(itemsTotal)} {demandeDevise}
                       </td>
                     </tr>
                   </tfoot>

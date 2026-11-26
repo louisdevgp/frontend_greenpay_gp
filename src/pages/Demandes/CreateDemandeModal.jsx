@@ -533,8 +533,8 @@ export default function CreateDemandeModal({ open, onClose, onCreated }) {
                   <label className="block text-xs text-gray-500 dark:text-gray-400">Qté</label>
                   <input
                     type="number"
-                    min="1"
-                    step="1"
+                    min="0.01"
+                    step="0.01"
                     value={it.quantite}
                     onChange={(e) => setItem(idx, "quantite", e.target.value)}
                     className="w-full px-2 py-1 text-sm border border-gray-200 rounded outline-none dark:bg-gray-950 dark:border-gray-800"

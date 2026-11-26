@@ -136,7 +136,7 @@ export default function DemandesMyList() {
   const exportColumns = [
     { header: "UUID", key: "uuid" },
     { header: "Motif", key: "motif" },
-    { header: "Montant", value: (d) => `${formatMoney(d.montant_net ?? d.montant)} FCFA` },
+    { header: "Montant", value: (d) => `${formatMoney(d.montant_net ?? d.montant)} ${d.devise || "FCFA"}` },
     { header: "Statut", value: (d) => labelDemandeStatut(d.statut) },
     { header: "Créé", value: (d) => formatDateTime(d.created_at) },
   ];
@@ -294,7 +294,7 @@ export default function DemandesMyList() {
                   <tr key={demande.id}>
                     <td className="px-4 py-3 text-sm text-gray-800 dark:text-white/90">{demande.uuid}</td>
                     <td className="px-4 py-3 text-sm text-gray-600 dark:text-gray-300 max-w-xs truncate">{demande.motif}</td>
-                    <td className="px-4 py-3 text-sm">{formatMoney(demande.montant_net ?? demande.montant)} FCFA</td>
+                    <td className="px-4 py-3 text-sm">{formatMoney(demande.montant_net ?? demande.montant)} {demande.devise || "FCFA"}</td>
                     <td className="px-4 py-3 text-sm">
                       <span className={`px-2 py-1 text-xs rounded ${demandeStatusBadgeClass(demande.statut)}`}>
                         {labelDemandeStatut(demande.statut)}
