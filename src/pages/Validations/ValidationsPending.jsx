@@ -129,6 +129,7 @@ export default function ValidationsPending() {
       },
     },
     { header: "Créé", value: (v) => formatDateTime(v?.created_at) },
+    { header: "Mis à jour", value: (v) => formatDateTime(v?.updated_at || v?.created_at) },
   ];
   const handleExport = () => {
     const dateTag = new Date().toISOString().slice(0, 10);
@@ -229,6 +230,7 @@ export default function ValidationsPending() {
                   <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">Statut</th>
                   <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">Demandeur</th>
                   <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">Créé</th>
+                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">Mis à jour</th>
                   <th className="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">PJ</th>
                 </tr>
               </thead>
@@ -270,6 +272,7 @@ export default function ValidationsPending() {
                         {agentDisplayName(demande?.agents_demandes_paiement_demandeur_idToagents)}
                       </td>
                       <td className="px-4 py-3 text-sm text-gray-600 dark:text-gray-300">{formatDateTime(validation.created_at)}</td>
+                      <td className="px-4 py-3 text-sm text-gray-600 dark:text-gray-300">{formatDateTime(validation.updated_at || validation.created_at)}</td>
                       <td className="px-3 py-3 text-center text-sm">
                         <DemandAttachmentsIndicator demande={demande} />
                       </td>

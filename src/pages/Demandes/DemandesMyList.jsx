@@ -139,6 +139,7 @@ export default function DemandesMyList() {
     { header: "Montant", value: (d) => `${formatMoney(d.montant_net ?? d.montant)} ${d.devise || "FCFA"}` },
     { header: "Statut", value: (d) => labelDemandeStatut(d.statut) },
     { header: "Créé", value: (d) => formatDateTime(d.created_at) },
+    { header: "Mis à jour", value: (d) => formatDateTime(d?.updated_at || d?.created_at) },
   ];
   const handleExport = () => {
     const dateTag = new Date().toISOString().slice(0, 10);
@@ -285,6 +286,7 @@ export default function DemandesMyList() {
                   <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">Montant</th>
                   <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">Statut</th>
                   <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">Créé</th>
+                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">Mis à jour</th>
                   <th className="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">PJ</th>
                   <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">Actions</th>
                 </tr>
@@ -301,6 +303,7 @@ export default function DemandesMyList() {
                       </span>
                     </td>
                     <td className="px-4 py-3 text-sm text-gray-600 dark:text-gray-300">{formatDateTime(demande.created_at)}</td>
+                    <td className="px-4 py-3 text-sm text-gray-600 dark:text-gray-300">{formatDateTime(demande.updated_at || demande.created_at)}</td>
                     <td className="px-3 py-3 text-center text-sm">
                       <DemandAttachmentsIndicator demande={demande} />
                     </td>
