@@ -9,6 +9,7 @@ import {
 } from "../../services/validations.service";
 import { Modal } from "../../components/ui/modal";
 import FullscreenLoader from "../../components/common/FullScreenLoader";
+import FirmaSignatureFrame, { SIGNING_MODAL_CLASS } from "../../components/common/FirmaSignatureFrame";
 import PdfPreviewModal from "../../components/common/PdfPreviewModal";
 import { emitToast } from "../../services/toastBus";
 import { createBudgetLine, listBudgetLines } from "../../services/budgetLines.service";
@@ -754,9 +755,13 @@ export default function ValidationActionModal({ open, mode, item, onClose, onDon
     }
   };
 
+  // Garde synchrone : le signal Firma et le bouton "J'ai signe" peuvent arriver avant le prochain rendu.
+  const completingRef = React.useRef(false);
+
   const completeSignature = useCallback(async () => {
     if (!item?.id) return;
-    if (signatureCompleting) return;
+    if (completingRef.current) return;
+    completingRef.current = true;
     setSignatureError("");
 
     try {
@@ -773,33 +778,15 @@ export default function ValidationActionModal({ open, mode, item, onClose, onDon
       emitToast({ variant: "error", message: msg });
     } finally {
       setSignatureCompleting(false);
+      completingRef.current = false;
     }
-  }, [item?.id, signatureCompleting, onDone, close]);
+  }, [item?.id, onDone, close]);
 
-  React.useEffect(() => {
-    if (!signatureUrl) return undefined;
-
-    const handler = (event) => {
-      if (event.origin !== "https://app.firma.dev") return;
-      const type = event?.data?.type;
-      if (!type) return;
-      if (type === "signing.completed") {
-        completeSignature();
-        return;
-      }
-      if (type === "signing.declined") {
-        setSignatureError("Signature refusee.");
-      }
-      if (type === "signing.failed") {
-        setSignatureError("Signature echouee.");
-      }
-    };
-
-    window.addEventListener("message", handler);
-    return () => window.removeEventListener("message", handler);
-  }, [signatureUrl, completeSignature]);
+  // Les messages Firma (signing.completed / declined / failed) sont ecoutes par FirmaSignatureFrame.
 
   if (!open) return null;
+
+  const signingLayout = mode === "approve" && isSigning;
 
   return (
     <>
@@ -807,9 +794,13 @@ export default function ValidationActionModal({ open, mode, item, onClose, onDon
       isOpen={open}
       onClose={close}
       showCloseButton={false}
-      className={`w-full ${
-        isSigning ? "max-w-4xl" : mode === "approve" && isDaf ? "max-w-2xl" : "max-w-xl"
-      } max-h-[calc(100vh-2rem)] overflow-hidden rounded-2xl border border-gray-200 p-5 shadow-xl dark:border-gray-800`}
+      className={
+        signingLayout
+          ? SIGNING_MODAL_CLASS
+          : `w-full ${
+              mode === "approve" && isDaf ? "max-w-2xl" : "max-w-xl"
+            } max-h-[calc(100dvh-2rem)] overflow-hidden rounded-2xl border border-gray-200 p-5 shadow-xl dark:border-gray-800`
+      }
     >
         <FullscreenLoader
           show={submitting || signatureCompleting}
@@ -839,66 +830,19 @@ export default function ValidationActionModal({ open, mode, item, onClose, onDon
           </div>
         ) : null}
 
-        {mode === "approve" && isSigning ? (
-          <div className="mt-4 space-y-4">
-            <div className="rounded-xl border border-gray-200 bg-gray-50 p-3 text-xs text-gray-600 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-300">
-              <div>Signer pour valider la demande.</div>
-              {signatureRequestId || signatureUserId ? (
-                <div className="mt-1 text-[11px] text-gray-500 dark:text-gray-400">
-                  Ref: {signatureRequestId || signatureUserId}
-                </div>
-              ) : null}
-            </div>
-
-            <div className="h-[520px] overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-950">
-              <iframe
-                title="Signature Firma"
-                src={signatureUrl}
-                className="h-full w-full"
-                allow="clipboard-read; clipboard-write"
-              />
-            </div>
-
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-gray-500 dark:text-gray-400">
-              <span>Si la signature ne s'affiche pas, ouvrez dans un nouvel onglet.</span>
-              {signatureUrl ? (
-                <a
-                  href={signatureUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="rounded-lg border border-gray-200 px-3 py-2 text-xs text-gray-700 dark:border-gray-800 dark:text-gray-200"
-                >
-                  Ouvrir
-                </a>
-              ) : null}
-            </div>
-
-            <div className="flex justify-end gap-2 pt-1">
-              <button
-                type="button"
-                onClick={close}
-                disabled={submitting || signatureCompleting}
-                title="Annuler"
-                aria-label="Annuler"
-                className="inline-flex items-center justify-center p-2 rounded-lg border border-gray-200 dark:border-gray-800 disabled:opacity-60 disabled:cursor-not-allowed"
-              >
-                <FiX />
-              </button>
-
-              <button
-                type="button"
-                onClick={completeSignature}
-                disabled={signatureCompleting}
-                title="J'ai signe"
-                aria-label="J'ai signe"
-                className="inline-flex items-center justify-center p-2 rounded-lg text-white hover:opacity-90 disabled:opacity-60 bg-gray-900 dark:bg-white dark:text-gray-900"
-              >
-                <FiCheckCircle />
-              </button>
-            </div>
-          </div>
+        {signingLayout ? (
+          <FirmaSignatureFrame
+            signingUrl={signatureUrl}
+            signatureRequestId={signatureRequestId}
+            signatureUserId={signatureUserId}
+            onCancel={close}
+            onComplete={completeSignature}
+            onError={setSignatureError}
+            busy={submitting || signatureCompleting}
+            title="Signer pour valider la demande."
+          />
         ) : (
-        <form onSubmit={onSubmit} className="mt-4 max-h-[calc(100vh-11rem)] space-y-4 overflow-y-auto pr-1 pb-1">
+        <form onSubmit={onSubmit} className="mt-4 max-h-[calc(100dvh-11rem)] space-y-4 overflow-y-auto pr-1 pb-1">
           {hasDafControlSummary ? (
             <div className="p-4 border border-blue-200 bg-blue-50 rounded-xl text-sm dark:border-blue-500/30 dark:bg-blue-500/10">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -1335,7 +1279,7 @@ function BudgetLineQuickCreateModal({ open, form, setForm, saving, totalMontant,
       title="Nouvelle ligne budgétaire"
       className="max-w-[760px] m-4"
     >
-      <div className="no-scrollbar max-h-[calc(100vh-2rem)] overflow-y-auto p-4 pr-14 lg:p-6">
+      <div className="no-scrollbar max-h-[calc(100dvh-2rem)] overflow-y-auto p-4 pr-14 lg:p-6">
         <div className="mb-4 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-xs text-blue-700 dark:border-blue-500/30 dark:bg-blue-500/10 dark:text-blue-300">
           Cette ligne sera creee au perimetre global entreprise et pourra etre selectionnee pour cette validation DAF.
           {totalMontant > 0 ? ` Montant de la demande: ${formatMoney(totalMontant)} FCFA.` : ""}

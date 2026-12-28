@@ -4,7 +4,7 @@ import { uploadManyDocuments } from "../../services/documents.service";
 import { Modal } from "../../components/ui/modal";
 import DatePicker from "../../components/form/date-picker";
 import FullscreenLoader from "../../components/common/FullScreenLoader";
-import FirmaSignatureFrame from "../../components/common/FirmaSignatureFrame";
+import FirmaSignatureFrame, { SIGNING_MODAL_CLASS } from "../../components/common/FirmaSignatureFrame";
 import { FIRMA_ENABLED } from "../../utils/firma";
 import { emitToast } from "../../services/toastBus";
 import { buildFileTooLargeMessage, splitFilesBySize } from "../../utils/uploadLimits";
@@ -210,7 +210,7 @@ export default function CreateReceptionModal({ open, paiement, demande, onClose,
             isOpen={open}
             onClose={close}
             showCloseButton={false}
-            className={`w-full ${isSigning ? "max-w-4xl" : "max-w-3xl"} rounded-2xl border border-gray-200 p-5 shadow-xl dark:border-gray-800`}
+            className={isSigning ? SIGNING_MODAL_CLASS : "w-full max-w-3xl rounded-2xl border border-gray-200 p-5 shadow-xl dark:border-gray-800"}
         >
             <FullscreenLoader
                 show={submitting || signatureCompleting}

@@ -11,7 +11,7 @@ import { budgetLineLabel, budgetLineOptionLabel, budgetWarningForAmount, formatB
 import { uploadManyDocuments } from "../../services/documents.service";
 import FullscreenLoader from "../../components/common/FullScreenLoader";
 import Loader from "../../components/common/Loader";
-import FirmaSignatureFrame from "../../components/common/FirmaSignatureFrame";
+import FirmaSignatureFrame, { SIGNING_MODAL_CLASS } from "../../components/common/FirmaSignatureFrame";
 import { buildFileTooLargeMessage, splitFilesBySize } from "../../utils/uploadLimits";
 import { FIRMA_ENABLED } from "../../utils/firma";
 
@@ -485,7 +485,7 @@ export default function CreatePaiementModal({ open, onClose, onCreated, defaultD
       isOpen={open}
       onClose={close}
       showCloseButton={false}
-      className={`w-full ${isSigning ? "max-w-4xl" : "max-w-2xl"} rounded-2xl border border-gray-200 p-5 shadow-xl dark:border-gray-800`}
+      className={isSigning ? SIGNING_MODAL_CLASS : "w-full max-w-2xl rounded-2xl border border-gray-200 p-5 shadow-xl dark:border-gray-800"}
     >
       <FullscreenLoader show={loading || signatureCompleting} label={signatureCompleting ? "Signature..." : "Traitement..."} />
       <div className="flex items-start justify-between gap-3">

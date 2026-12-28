@@ -20,7 +20,7 @@ import { Modal } from "../../components/ui/modal";
 import { formatMoney } from "../../utils/formatUtils";
 import { emitToast } from "../../services/toastBus";
 import { buildFileTooLargeMessage, splitFilesBySize } from "../../utils/uploadLimits";
-import FirmaSignatureFrame from "../../components/common/FirmaSignatureFrame";
+import FirmaSignatureFrame, { SIGNING_MODAL_CLASS } from "../../components/common/FirmaSignatureFrame";
 import { FIRMA_ENABLED } from "../../utils/firma";
 
 function formatDateTime(iso) {
@@ -395,7 +395,7 @@ export default function ReceptionDetail() {
       <Modal
         isOpen={visaModalOpen}
         onClose={closeVisaModal}
-        className={`${isSigning ? "max-w-4xl" : "max-w-2xl"} p-6`}
+        className={isSigning ? SIGNING_MODAL_CLASS : "max-w-2xl p-6"}
         showCloseButton={!visaLoading && !signatureCompleting}
       >
         <div className="text-lg font-semibold text-gray-800 dark:text-white/90">
