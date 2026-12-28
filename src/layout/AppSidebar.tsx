@@ -18,6 +18,7 @@ import {
   FolderIcon,
   BoxIconLine,
   PlugInIcon,
+  MailIcon,
   HorizontaLDots,
 } from "../icons";
 
@@ -68,6 +69,7 @@ const ADMIN_SUBITEMS: SubItem[] = [
   { name: "Directions", path: "/admin/directions", icon: <FolderIcon />, permission: "DIRECTIONS_MANAGE" },
   { name: "Départements", path: "/admin/departements", icon: <BoxIconLine />, permission: "DEPARTEMENTS_MANAGE" },
   { name: "Services", path: "/admin/services", icon: <PlugInIcon />, permission: "SERVICES_MANAGE" },
+  { name: "Réglage des mails", path: "/admin/mails", icon: <MailIcon />, permission: "PERMISSIONS_MANAGE" },
 ];
 
 const MENU_ITEMS: MenuItem[] = [

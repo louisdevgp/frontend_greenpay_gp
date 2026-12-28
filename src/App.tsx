@@ -57,6 +57,7 @@ import OtpVerificationModal from "./components/common/OtpVerificationModal";
 // admin
 import PeopleAdmin from "./pages/Admin/PeopleAdmin";
 import DelegationsAdmin from "./pages/Admin/DelegationsAdmin";
+import NotificationEmailSettingsAdmin from "./pages/Admin/NotificationEmailSettingsAdmin";
 import DirectionsAdmin from "./pages/Admin/DirectionsAdmin";
 import DepartementsAdmin from "./pages/Admin/DepartementsAdmin";
 import ServicesAdmin from "./pages/Admin/ServicesAdmin";
@@ -193,6 +194,10 @@ export default function App() {
 
               <Route element={<PermissionGuard allow={["SERVICES_MANAGE"]} />}>
                 <Route path="/admin/services" element={<ServicesAdmin />} />
+              </Route>
+
+              <Route element={<PermissionGuard allow={["PERMISSIONS_MANAGE"]} />}>
+                <Route path="/admin/mails" element={<NotificationEmailSettingsAdmin />} />
               </Route>
 
               {/* Delegations admin screen stays role-based for now */}
